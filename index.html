@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For Venky ♥</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:#090710;color:#f7c4df}
+  body{display:flex;justify-content:center;align-items:center;padding:18px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  main{width:min(100%,900px);text-align:center}
+  .eyebrow{letter-spacing:.22em;font-size:11px;color:#d98ab8;margin:4px 0 12px}
+  .stage{width:100%;overflow:hidden;border:1px solid #39243b;border-radius:18px;background:radial-gradient(ellipse at 50% 48%,#241329 0%,#100b18 55%,#090710 100%);box-shadow:0 18px 70px #0009}
+  pre{margin:0;padding:12px 4px 8px;white-space:pre;overflow:hidden;font:clamp(5px,1.08vw,10px)/1.12 "Courier New",monospace;letter-spacing:0;text-align:center;min-height:330px}
+  h1{font-size:clamp(23px,5vw,38px);font-weight:600;letter-spacing:.015em;margin:20px 0 5px;color:#ff9dce;text-shadow:0 0 14px #ff63b388}
+  .hearts{color:#f4a0cc;letter-spacing:.55em;font-size:16px;margin:10px 0 4px}
+  .foot{font-size:10px;color:#8f718e;margin:14px 0 4px}
+  @media(max-width:500px){pre{font-size:5.4px;min-height:270px;padding:8px 0}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">A LITTLE SOMETHING FOR YOU</div>
+  <div class="stage"><pre id="bouquet" aria-label="Animated ASCII flower bouquet"></pre></div>
+  <h1>I Love you Venkyyy ♥</h1>
+  <div class="hearts">♡ ♥ ♡</div>
+  <div class="foot">made with love</div>
+</main>
+<script>
+"use strict";
+const FPS=24,SPIN_SPEED=.6,TILT=.30,CAM_DIST=4,PIVOT_Y=.2,NUM_HEARTS=18;
+const WHITE=[244,248,251,254,255,231],PINK=[125,162,168,205,211,218,225],RED=[52,88,124,160,196,203],PURPLE=[54,91,97,134,140,183],YELLOW=[136,178,214,220,226,229],ORANGE=[130,166,202,208,214,216],GOLD=[94,136,178,214,220],DARK=[52,58,94,130,136],GREENS=[22,28,28,34,35,71,77,114],PAPER=[101,144,187,223,230,231],RIBBON=[88,125,161,197,204,211],HEART_COLORS=[161,197,204,205,211,218],MSG_COLORS=[161,168,205,211,218,225,218,211,205,168];
+const SHADE=".:-=+*%@",PETAL="+*#%",DISC=[[WHITE,GOLD,13],[PINK,GOLD,8],[RED,DARK,6],[PURPLE,GOLD,7],[YELLOW,DARK,12],[ORANGE,DARK,9]],TULIPS=[RED,PINK,YELLOW];
+const rand=(a,b)=>a+Math.random()*(b-a),norm=v=>{let m=Math.hypot(...v)||1;return v.map(x=>x/m)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],add=(p,d,k)=>p.map((v,i)=>v+d[i]*k);
+const L=norm([-.45,.6,.66]),[LX,LY,LZ]=L;
+function buildScene(){
+ const rnd=(()=>{let s=21;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}})(),pts=[],C=[0,.12,0],neck=[0,-.12,0],heads=[],flowers=[],golden=Math.PI*(3-Math.sqrt(5));
+ for(let i=0;i<10;i++){let el=(88-60*Math.sqrt(i/9))*Math.PI/180,az=i*golden,d=[Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)],pos=add(C,d,.64*(.92+.13*rnd()));heads.push([pos,norm(d)])}
+ let discI=0;
+ heads.forEach(([pos,axis],idx)=>{let base=add(pos,axis,-.03);for(let j=0;j<70;j++){let t=j/69,p=base.map((v,k)=>v+(neck[k]-v)*t);pts.push([...p,axis[0],0,axis[2],GREENS,-.15,true,null])}
+ if(idx===3||idx===8){let nT=idx===3?0:1;flowers.push([pos,"tulip",TULIPS[nT%3],null,0,.11,rnd()*6.28])}
+ else{let [pal,cp,n]=DISC[discI++%DISC.length];flowers.push([pos,"disc",pal,cp,n,.12+.02*rnd(),rnd()*6.28])}});
+ for(let i=0;i<8;i++){let a=(i+.4)/8*2*Math.PI,c=Math.cos(a),s=Math.sin(a),base=[.26*c,.30,.26*s],d=norm([c,.15,s]),side=[-s,0,c],nn=norm(cross(side,d)),LL=.30,W=.07;for(let ti=0;ti<32;ti++){let t=ti/31;for(let wi=-5;wi<=5;wi++){let w=wi/5,curl=.025*w*w,p=[base[0]+d[0]*LL*t+side[0]*W*Math.sin(Math.PI*t)*w+nn[0]*curl,base[1]+d[1]*LL*t-.10*t*t+nn[1]*curl,base[2]+d[2]*LL*t+side[2]*W*Math.sin(Math.PI*t)*w+nn[2]*curl];pts.push([...p,...nn,GREENS,wi===0?-.25:0,true,null])}}}
+ let y0=-.20,y1=.30,r0=.06,r1=.36,k=(r1-r0)/(y1-y0);
+ for(let i=0;i<50;i++){let t=i/49,r=r0+(r1-r0)*t,count=Math.max(8,Math.floor(170*r));for(let j=0;j<count;j++){let ph=(j+rnd())/count*2*Math.PI,c=Math.cos(ph),s=Math.sin(ph),y=y0+(y1-y0)*t+(t>.9?.03*Math.sin(9*ph):0),fold=.3*(Math.abs(Math.sin(5*ph))-.6),nn=norm([c,-k,s]);pts.push([r*c,y,r*s,...nn,PAPER,fold,false,null])}}
+ for(let i=0;i<7;i++){let a=i/7*2*Math.PI,sx=.025*Math.cos(a),sz=.025*Math.sin(a);for(let j=0;j<40;j++){let t=j/39;pts.push([sx*(1+1.2*t),-.20-.30*t,sz*(1+1.2*t),Math.cos(a),0,Math.sin(a),GREENS,-.1,true,null])}}
+ let by=-.12,br=r0+k*(by-y0)+.01;for(let j=0;j<90;j++){let ph=j/90*2*Math.PI;for(let dy of [-.012,0,.012])pts.push([br*Math.cos(ph),by+dy,br*Math.sin(ph),Math.cos(ph),0,Math.sin(ph),RIBBON,0,false,null])}
+ let knot=[0,by,br+.01];for(let side of [-1,1]){for(let j=0;j<70;j++){let a=j/70*2*Math.PI,lx=side*(.07+.07*Math.cos(a)),ly=.04*Math.sin(a)+.02*(.07+.07*Math.cos(a))/.14;for(let fill of [1,.7])pts.push([knot[0]+lx*fill,knot[1]+ly*fill,knot[2]+.01,side*.3,.2,.93,RIBBON,.1,true,null])}for(let j=0;j<30;j++){let t=j/29;pts.push([knot[0]+side*.06*t,knot[1]-.15*t,knot[2]+.015,side*.2,0,.98,RIBBON,-.05+.05*Math.sin(t*9),true,null])}}
+ for(let dx of [-.01,0,.01])pts.push([dx,by,knot[2]+.02,0,0,1,RIBBON,.2,true,"@"]);
+ const babies=[],sparkles=[];for(let i=0;i<90;i++){let a=rnd()*2*Math.PI,el=rand(.3,1.4),rr=rand(.40,.58);babies.push([rr*Math.cos(a)*Math.cos(el),C[1]+rr*Math.sin(el),rr*Math.sin(a)*Math.cos(el),rnd()*6.28])}
+ for(let i=0;i<30;i++){let a=rnd()*2*Math.PI,rr=rand(.75,.95);sparkles.push([rr*Math.cos(a),rand(-.3,1),rr*Math.sin(a),rnd()*6.28,rand(1.5,4)])}
+ return {pts,flowers,babies,sparkles};
+}
+const scene=buildScene(),hearts=[];
+function render(t){
+ const pre=document.getElementById("bouquet"),w=Math.max(54,Math.min(104,Math.floor((innerWidth-36)/8))),h=Math.max(27,Math.min(42,Math.floor((innerHeight-180)/13))),rows=h,cols=w,viewRows=rows-2;
+ const chars=Array.from({length:rows},()=>Array(cols).fill(" ")),colors=Array.from({length:rows},()=>Array(cols).fill(0)),zbuf=Array.from({length:rows},()=>Array(cols).fill(-1e9));
+ const scale=Math.max(1,Math.min((viewRows-2)/1.45,(cols-2)/2.7)),sxScale=scale*2,cx=cols/2,cy=1+.78*scale,ang=t*SPIN_SPEED,ca=Math.cos(ang),sa=Math.sin(ang),ct=Math.cos(TILT),st=Math.sin(TILT);
+ function project(x,y,z){let xr=x*ca-z*sa,zr=x*sa+z*ca,yp=y-PIVOT_Y,yt=yp*ct-zr*st,zt=yp*st+zr*ct,f=CAM_DIST/(CAM_DIST-zt);return [Math.floor(cx+xr*f*sxScale),Math.floor(cy-yt*f*scale),zt]}
+ function projectF(x,y,z){let xr=x*ca-z*sa,zr=x*sa+z*ca,yp=y-PIVOT_Y,yt=yp*ct-zr*st,zt=yp*st+zr*ct,f=CAM_DIST/(CAM_DIST-zt);return [cx+xr*f*sxScale,cy-yt*f*scale,zt,f]}
+ function plot(c,r,z,ch,col){if(r>=0&&r<viewRows&&c>=0&&c<cols&&z>zbuf[r][c]){zbuf[r][c]=z;chars[r][c]=ch;colors[r][c]=col}}
+ while(hearts.length<NUM_HEARTS)hearts.push([Math.random(),1+Math.random(),rand(.03,.08),rand(0,6.28),HEART_COLORS[Math.floor(Math.random()*HEART_COLORS.length)]]);
+ hearts.forEach(a=>{a[1]-=a[2]/FPS;if(a[1]<0){a[0]=Math.random();a[1]=1;a[4]=HEART_COLORS[Math.floor(Math.random()*HEART_COLORS.length)]}let c=Math.floor((a[0]+.015*Math.sin(t*1.2+a[3]))*cols)%cols;plot(c,Math.floor(a[1]*viewRows),-50,"♥",a[4])});
+ for(let p of scene.pts){let [x,y,z,nx,ny,nz,pal,tone,two,over]=p,[c,r,zt]=project(x,y,z),nxr=nx*ca-nz*sa,nzr=nx*sa+nz*ca,nyt=ny*ct-nzr*st,nzt=ny*st+nzr*ct;let dot=nxr*LX+nyt*LY+nzt*LZ;if(two&&dot<0)dot=-dot*.55;let b=Math.max(0,Math.min(.999,.25+.75*Math.max(0,dot)+tone)),ch=over==="P"?PETAL[Math.floor(b*PETAL.length)]:(over||SHADE[Math.floor(b*SHADE.length)]);plot(c,r,zt,ch,pal[Math.floor(b*pal.length)])}
+ for(let f0 of scene.flowers){let [pos,kind,pal,cpal,nPet,R,seed]=f0,[fx,fy,zt,f]=projectF(...pos),rx=R*f*sxScale,ry=R*f*scale,dim=-.4*(1-Math.max(0,Math.min(1,(zt+.6)/1.2))),rot=seed+ang*.7;
+ for(let r=Math.floor(fy-ry)-1;r<fy+ry+2;r++){let dy=(r+.5-fy)/ry;for(let c=Math.floor(fx-rx)-1;c<fx+rx+2;c++){let dx=(c+.5-fx)/rx,b,s;if(kind==="disc"){s=Math.sqrt(dx*dx+dy*dy);if(s>1)continue;if(s<.3){b=Math.max(0,Math.min(.999,.55-.35*dx-.35*dy+dim));plot(c,r,zt+.06,s<.17?"@":"o",cpal[Math.floor(b*cpal.length)]);continue}let ph=Math.atan2(dy,dx),reach=.32+.68*Math.abs(Math.cos(nPet*(ph+rot)/2))**.7;if(s>reach)continue;let edge=s>reach-.14?-.22:0;b=Math.max(0,Math.min(.999,.62-.22*dx-.28*dy+.12*s+edge+dim));plot(c,r,zt+.04*(1-s),PETAL[Math.floor(b*PETAL.length)],pal[Math.floor(b*pal.length)])}
+ else{let v=(1-dy)/2;if(v<0||v>1)continue;let hw=.62*Math.sin(Math.PI*.5*Math.min(1,v*1.5+.05));if(hw<=0||Math.abs(dx)>hw)continue;let xn=dx/hw;if(v>.72+.28*Math.cos(1.5*Math.PI*xn)**2)continue;let seam=Math.abs(Math.abs(xn)-.33)<.12&&v>.3?-.25:0;b=Math.max(0,Math.min(.999,.55-.3*xn+.1*v+seam+dim));plot(c,r,zt+.03,PETAL[Math.floor(b*PETAL.length)],pal[Math.floor(b*pal.length)])}}}}
+ for(let [x,y,z,phase] of scene.babies){let [c,r,zt]=project(x,y,z),star=Math.sin(t*2+phase)>.6;plot(c,r,zt+.02,star?"*":"·",star?231:255)}
+ for(let [x,y,z,phase,speed] of scene.sparkles){let [c,r,zt]=project(x,y,z),tw=Math.sin(t*speed+phase);if(tw>.85)plot(c,r,zt,"*",231);else if(tw>.4)plot(c,r,zt,"+",225);else if(tw>0)plot(c,r,zt,"·",218)}
+ const output=chars.map((line,r)=>line.map((ch,c)=>ch===" "?" ":`<span style="color:${ansiColor(colors[r][c])}">${escapeHTML(ch)}</span>`).join("")).join("\n");
+ pre.innerHTML=output;
+}
+function ansiColor(n){const base=[0,0,0],levels=[0,95,135,175,215,255];if(n>=232){let v=8+(n-232)*10;return `rgb(${v},${v},${v})`}if(n>=16){let q=n-16,r=Math.floor(q/36),g=Math.floor(q%36/6),b=q%6;return `rgb(${levels[r]},${levels[g]},${levels[b]})`}return "#ddd"}
+function escapeHTML(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+let start=performance.now(),last=0;function loop(now){if(now-last>=1000/FPS){render((now-start)/1000);last=now}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>
+</body>
+</html>
